@@ -29,5 +29,10 @@ The analysis examined workforce trends across available years, with an inspectio
 - QMD Report: Source file containing the analysis and report structure.
 - HTML Report: Rendered report presending the analysis, visualizations, and findings.
 
+## Data Availibility
+The original workforce data used in this project was provided by Sun Shops and contains private company information. For confidentiality reasons, the source datasets are not included in this repository.
+
+The Quarto source file is included to demostrate the data preparation, analysis, and visualization process. However, the code cannot be run without access to the original datasets.
+
 ## Notes
 This project was completed independently using company-provided historical workforce data. It was undertaken for analytical practice and educational purposes. Findings should not imply that specific operational changes or business decisions resulted from the analysis.
