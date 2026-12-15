@@ -1,30 +1,33 @@
 # Sun Shops Employee Hours & Staffing Trends
 
 ## Project Overview
+This independent business analytics project examines historical employee scheduling and labor hours, staffing levels, and employment duration at Sun Shops.
 
-This independent project examines eight years of employee scheduling and labor data from Sun Shops to explore workforce patterns and staffing trends.
+While working at Sun Shops, I reached out to the Director of Operations to ask about opportunities to take on an analytical project alongside my regular responsibilites. I wanted to contribute to the company while applying and developing my data analysis skills. The Director then provided four business questions focused on understanding workforce patterns and staffing trends.
 
-The analysis combines scheduling records from TimeForce and actual hours-worked data from When-To-Work, bringing information from two separate systems into a single dataset for analysis.
+Using historical workforce data from multiple company systems, I independently prepared and analyzed the data to investigate these questions and communicate findings though visualizations and a written report.
 
-## Objectives
+## Business Questions
+The analysis focused on four primary questions.
+- Employee Scheduling: What was the average number of hours employees were scheduled to work, both collectively and by location?
+- Hours Worked: What was the average number of hours employees actually worked, both collectively and by location?
+- Seasonal Staffing: How did employee staffing numbers change over times, comparing in-season (May 1-September 15) and off-season levels.
+- Employment Duration: What was the average duration of employment, comparing by location.
 
-- Examine historical employee scheduling and labor patterns.
-- Combine and prepare data from separate workforce management systems.
-- Identify trends and patterns in staffing and employee hours.
-- Communicate findings through visualizations and a written report.
+The analysis examined workforce trends across available years, with an inspection of pre-pandemic and post-pandemic scheduling and labor patterns.
 
 ## Tools & Technologies
-
 - R
 - Excel
+- Quarto
 - Data cleaning and preparation
 - Exploratory data analysis
+- Statistical analysis
 - Data visualization
 
 ## Project Materials
-
-Project files and visualizations will be added as the repository is organized.
+- QMD Report: Source file containing the analysis and report structure.
+- HTML Report: Rendered report presending the analysis, visualizations, and findings.
 
 ## Notes
-
-This project was completed independently. Findings are presented for analytical practice and educational purposes and do not imply that specific operational changes or business decisions resulted from the analysis.
+This project was completed independently using company-provided historical workforce data. It was undertaken for analytical practice and educational purposes. Findings should not imply that specific operational changes or business decisions resulted from the analysis.
