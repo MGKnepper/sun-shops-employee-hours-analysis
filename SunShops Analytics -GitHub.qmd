@@ -1,0 +1,594 @@
+---
+title: "Sun Shops Analytics"
+subtitle: "Hour and Employee Trends"
+format: 
+  html: 
+    self-contained: true
+editor: visual
+---
+
+Note: All data for 2025 is from January through the first week of August, so numbers will be lower than past years which reflect a full year.
+
+Note: The original company workforce data used in this analysis is private and not included in this repository. The code is provided to document the data preparation and analysis process.
+
+## Average Number of Hours Scheduled
+
+```{r packages, echo = F, message = F, warning= F}
+library(readr)
+library(tidyverse)
+library(dplyr)
+library(ggplot2)
+library(patchwork)
+library(stringr)
+#install.packages("lubridate")
+library(lubridate)
+library(ggrepel)
+```
+
+```{r employees, echo = F, message = F}
+employee <- read_csv("data/Employee Hire_Term.csv")
+
+employeeON <- read_csv("data/EmployeeOnsite.csv") |>
+  mutate(Location = "Boardwalk") |>
+  rename(Name = `Employee Name`) |>
+  distinct(Name, .keep_all = T)
+
+employeeOFF <- read_csv("data/EmployeeOffsite.csv") |>
+  rename(Name = `Employee Name`) |>
+  distinct(Name, .keep_all = T)
+
+employeeWarehouse <- read_csv("data/EmployeeWarehouse.csv") |>
+  rename(Name = `Employee Name`) |>
+  distinct(Name, .keep_all = T)
+```
+
+```{r loadDatasets, echo = F, message = F}
+sched2025ON <- read_csv("data/Hrs Sched 2025 On.csv") |>
+  mutate(Location = "Boardwalk")
+sched2025OFF <- read_csv("data/Hrs Sched 2025 Off.csv")
+sched2024ON <- read_csv("data/Hrs Sched 2024 On.csv") |>
+  mutate(Location = "Boardwalk")
+sched2024OFF <- read_csv("data/Hrs Sched 2024 Off.csv")
+sched2023ON <- read_csv("data/Hrs Sched 2023 On.csv") |>
+  mutate(Location = "Boardwalk")
+sched2023OFF <- read_csv("data/Hrs Sched 2023 Off.csv")
+sched2022ON <- read_csv("data/Hrs Sched 2022 On.csv") |>
+  mutate(Location = "Boardwalk")
+sched2022OFF <- read_csv("data/Hrs Sched 2022 Off.csv")
+sched2019ON <- read_csv("data/Hrs Sched 2019 On.csv") |>
+  mutate(Location = "Boardwalk")
+sched2019OFF <- read_csv("data/Hrs Sched 2019 Off.csv")
+sched2018ON <- read_csv("data/Hrs Sched 2018 On.csv") |>
+  mutate(Location = "Boardwalk")
+sched2018OFF <- read_csv("data/Hrs Sched 2018 Off.csv")
+```
+
+```{r combiningLocation, echo = F, message = F}
+sched2025 <- bind_rows(sched2025ON, sched2025OFF) |>
+  rename(Name = `Employee Name`, NumShifts = `Number of Shifts`, NumHours = `Number of Hours`)
+#View(sched2025)
+
+sched2024 <- bind_rows(sched2024ON, sched2024OFF) |>
+  rename(Name = `Employee Name`, NumShifts = `Number of Shifts`, NumHours = `Number of Hours`)
+#View(sched2024)
+
+sched2023 <- bind_rows(sched2023ON, sched2023OFF) |>
+  rename(Name = `Employee Name`, NumShifts = `Number of Shifts`, NumHours = `Number of Hours`)
+#View(sched2023)
+
+sched2022 <- bind_rows(sched2022ON, sched2022OFF) |>
+  rename(Name = `Employee Name`, NumShifts = `Number of Shifts`, NumHours = `Number of Hours`)
+#View(sched2022)
+
+sched2019 <- bind_rows(sched2019ON, sched2019OFF) |>
+  rename(Name = `Employee Name`, NumShifts = `Number of Shifts`, NumHours = `Number of Hours`)
+#View(sched2019)
+
+sched2018 <- bind_rows(sched2018ON, sched2018OFF) |>
+  rename(Name = `Employee Name`, NumShifts = `Number of Shifts`, NumHours = `Number of Hours`)
+#View(sched2018)
+```
+
+```{r summaryScheduled, echo = F, message = F}
+summ_sched2025 <- sched2025 |>
+  group_by(Location, Year) |>
+  summarize(meanHour = mean(NumHours), .groups = "drop") |>
+  bind_rows(
+    sched2025 |>
+      group_by(Year) |>
+      summarize(meanHour = mean(NumHours), .groups = "drop") |>
+      mutate(Location = "Any"))
+
+summ_sched2024 <- sched2024 |>
+  group_by(Location, Year) |>
+  summarize(meanHour = mean(NumHours), .groups = "drop") |>
+  bind_rows(
+    sched2024 |>
+      group_by(Year) |>
+      summarize(meanHour = mean(NumHours), .groups = "drop") |>
+      mutate(Location = "Any"))
+
+summ_sched2023 <- sched2023 |>
+  group_by(Location, Year) |>
+  summarize(meanHour = mean(NumHours), .groups = "drop") |>
+  bind_rows(
+    sched2023 |>
+      group_by(Year) |>
+      summarize(meanHour = mean(NumHours), .groups = "drop") |>
+      mutate(Location = "Any"))
+
+summ_sched2022 <- sched2022 |>
+  group_by(Location, Year) |>
+  summarize(meanHour = mean(NumHours), .groups = "drop") |>
+  bind_rows(
+    sched2022 |>
+      group_by(Year) |>
+      summarize(meanHour = mean(NumHours), .groups = "drop") |>
+      mutate(Location = "Any"))
+
+summ_sched2019 <- sched2019 |>
+  group_by(Location, Year) |>
+  summarize(meanHour = mean(NumHours), .groups = "drop") |>
+  bind_rows(
+    sched2019 |>
+      group_by(Year) |>
+      summarize(meanHour = mean(NumHours), .groups = "drop") |>
+      mutate(Location = "Any"))
+
+summ_sched2018 <- sched2018 |>
+  group_by(Location, Year) |>
+  summarize(meanHour = mean(NumHours), .groups = "drop") |>
+  bind_rows(
+    sched2018 |>
+      group_by(Year) |>
+      summarize(meanHour = mean(NumHours), .groups = "drop") |>
+      mutate(Location = "Any"))
+
+summary_sched <- bind_rows(summ_sched2025, summ_sched2024, summ_sched2023, summ_sched2022, summ_sched2018, summ_sched2019)
+#View(summary_sched)
+```
+
+```{r plotsScheduled, echo = F, message = F, warning = F}
+summary_sched |>
+  ggplot(aes(x = Year, y = meanHour, color = Location, group = Location)) +
+  geom_line(lwd = 0.5) +
+  geom_point() +
+  labs(title = "Average Number of Hours Scheduled Through the Years", x = "Year", y = "Average Number of Hours") +
+  geom_text_repel(aes(label = round(meanHour)), size = 3, show.legend = F) +
+  guides(size = "none")
+
+summary_sched |>
+  ggplot(aes(x = as.factor(Year), y = meanHour, fill = Location)) +
+  geom_col(position = "dodge") +
+  labs(title = "Average Number of Hours Scheduled Through the Years", x = "Year", y = "Average Number of Hours") +
+  geom_text(aes(label = round(meanHour)), position = position_dodge(width = 0.9), vjust = -0.5, size = 3) +
+  guides(size = "none")
+```
+
+Compared to past years (2018, 2019), the hours scheduled for Boardwalk vs. Offsite shifts are noticeably larger in recent years, likely to plan for busier, and therefore, longer shifts. The gap between Boardwalk and Offsite locations have also widen. In 2023, the average number of hours for a Boardwalk employee was 396 compared to the 260 hours for an Offsite employee.
+
+## Average Number of Hours Worked
+
+```{r readInDatasets, echo = F, message = F}
+worked2025 <- read_csv("data/Hrs Worked 2025.csv")
+worked2024 <- read_csv("data/Hrs Worked 2024.csv")
+worked2023 <- read_csv("data/Hrs Worked 2023.csv")
+worked2022 <- read_csv("data/Hrs Worked 2022.csv")
+worked2019 <- read_csv("data/Hrs Worked 2019.csv")
+worked2018 <- read_csv("data/Hrs Worked 2018.csv")
+```
+
+```{r combiningHours, echo = F, message = F}
+worked2025 <- worked2025 |>
+  filter(!str_detect(`Employee Name`, regex("totals", ignore_case = T))) |>
+  group_by(`Employee Name`, Year) |>
+  summarize(NumHours = sum(Hours, na.rm = T), .groups = "drop") |>
+  rename(Name = `Employee Name`) |>
+  select(Name, NumHours, Year)
+
+worked2025 <- worked2025 |>
+  separate(Name, into = c("Last", "First"), sep = ",\\s*") |>
+  mutate(Name = paste(First, Last)) |>
+  select(-First, -Last) |>
+  relocate(Name, .before = 1)
+#View(worked2025)
+
+worked2024 <- worked2024 |>
+  filter(!str_detect(`Employee Name`, regex("totals", ignore_case = T))) |>
+  group_by(`Employee Name`, Year) |>
+  summarize(NumHours = sum(Hours, na.rm = T), .groups = "drop") |>
+  rename(Name = `Employee Name`) |>
+  select(Name, NumHours, Year)
+
+worked2024 <- worked2024 |>
+  separate(Name, into = c("Last", "First"), sep = ",\\s*") |>
+  mutate(Name = paste(First, Last)) |>
+  select(-First, -Last) |>
+  relocate(Name, .before = 1)
+#View(worked2024)
+
+worked2023 <- worked2023 |>
+  filter(!str_detect(`Employee Name`, regex("totals", ignore_case = T))) |>
+  group_by(`Employee Name`, Year) |>
+  summarize(NumHours = sum(Hours, na.rm = T), .groups = "drop") |>
+  rename(Name = `Employee Name`) |>
+  select(Name, NumHours, Year)
+
+worked2023 <- worked2023 |>
+  separate(Name, into = c("Last", "First"), sep = ",\\s*") |>
+  mutate(Name = paste(First, Last)) |>
+  select(-First, -Last) |>
+  relocate(Name, .before = 1)
+#View(worked2023)
+
+worked2022 <- worked2022 |>
+  filter(!str_detect(`F`, regex("totals", ignore_case = T))) |>
+  group_by(`F`, Year) |>
+  summarize(NumHours = sum(Hours, na.rm = T), .groups = "drop") |>
+  rename(Name = `F`) |>
+  select(Name, NumHours, Year)
+
+worked2022 <- worked2022 |>
+  separate(Name, into = c("Last", "First"), sep = ",\\s*") |>
+  mutate(Name = paste(First, Last)) |>
+  select(-First, -Last) |>
+  relocate(Name, .before = 1)
+#View(worked2022)
+
+worked2019 <- worked2019 |>
+  filter(!str_detect(`Employee Name`, regex("totals", ignore_case = T))) |>
+  group_by(`Employee Name`, Year) |>
+  summarize(NumHours = sum(Hours, na.rm = T), .groups = "drop") |>
+  rename(Name = `Employee Name`) |>
+  select(Name, NumHours, Year)
+
+worked2019 <- worked2019 |>
+  separate(Name, into = c("Last", "First"), sep = ",\\s*") |>
+  mutate(Name = paste(First, Last)) |>
+  select(-First, -Last) |>
+  relocate(Name, .before = 1)
+#View(worked2019)
+
+worked2018 <- worked2018 |>
+  filter(!str_detect(`Employee Name`, regex("totals", ignore_case = T))) |>
+  group_by(`Employee Name`, Year) |>
+  summarize(NumHours = sum(Hours, na.rm = T), .groups = "drop") |>
+  rename(Name = `Employee Name`) |>
+  select(Name, NumHours, Year)
+
+worked2018 <- worked2018 |>
+  separate(Name, into = c("Last", "First"), sep = ",\\s*") |>
+  mutate(Name = paste(First, Last)) |>
+  select(-First, -Last) |>
+  relocate(Name, .before = 1)
+#View(worked2018)
+```
+
+```{r summarizingLocation, echo = F, message = F}
+employeeLocation <- bind_rows(employeeON, employeeOFF)
+#View(employeeLocation)
+  
+worked2025 <- left_join(worked2025, employeeLocation, by = "Name") |>
+  arrange(Name, desc(Location == "Boardwalk")) |>
+  distinct(Name, .keep_all = T)
+
+worked2024 <- left_join(worked2024, employeeLocation, by = "Name") |>
+  arrange(Name, desc(Location == "Boardwalk")) |>
+  distinct(Name, .keep_all = T)
+
+worked2023 <- left_join(worked2023, employeeLocation, by = "Name") |>
+  arrange(Name, desc(Location == "Boardwalk")) |>
+  distinct(Name, .keep_all = T)
+
+worked2022 <- left_join(worked2022, employeeLocation, by = "Name") |>
+  arrange(Name, desc(Location == "Boardwalk")) |>
+  distinct(Name, .keep_all = T)
+
+worked2019 <- left_join(worked2019, employeeLocation, by = "Name") |>
+  arrange(Name, desc(Location == "Boardwalk")) |>
+  distinct(Name, .keep_all = T)
+
+worked2018 <- left_join(worked2018, employeeLocation, by = "Name") |>
+  arrange(Name, desc(Location == "Boardwalk")) |>
+  distinct(Name, .keep_all = T)
+
+workedAll <- bind_rows(worked2018, worked2019, worked2022, worked2023, worked2024, worked2025)
+
+summaryWorkedAll <- workedAll |>
+  group_by(Year, Location) |>
+  summarize(meanHour = mean(NumHours), .groups = "drop") |>
+  bind_rows(
+    workedAll |>
+      group_by(Year) |>
+      summarize(meanHour = mean(NumHours), .groups = "drop") |>
+      mutate(Location = "Any")) |>
+  filter(!is.na(Location))
+#View(summaryWorkedAll)
+```
+
+Note: Employees are defined as onsite if they worked both locations. Those without a location label (Warehouse employees or unspecified) were excluded when comparing locations. Their hours are still reflected in the "Any" Location line, explaining why it is higher.
+
+```{r plotsWorkedLocation, echo = F, message = F, warning = F}
+summaryWorkedAll |>
+  ggplot(aes(x = Year, y = meanHour, color = Location)) +
+  geom_line() +
+  geom_point() +
+  labs(title = "Average Number of Hours Worked Through the Years", x = "Year", y = "Average Number of Hours") +
+  geom_text_repel(aes(label = round(meanHour)), size = 3, show.legend = F) +
+  guides(size = "none")
+
+summaryWorkedAll |>
+  ggplot(aes(x = as.factor(Year), y = meanHour, fill = Location)) +
+  geom_col(position = "dodge") +
+  labs(title = "Average Number of Hours Worked Through the Years", x = "Year", y = "Average Number of Hours") +
+  geom_text(aes(label = round(meanHour)), position = position_dodge(width = 0.9), vjust = -0.5, size = 3) +
+  guides(size = "none")
+```
+
+Offsite employees generally work less hour than those on the Boardwalk, aligning with previous thought of shorter shifts and less closing time. In the past couple of years, the gap between locations has decreased, reflecting similar customer rushes. For example, in 2022, Boardwalk and Offsite employees worked an average of 375 hours and 257 hours, respectively. However, in 2024, the averages were 378 and 367 hours.
+
+### Differences Between Hours Scheduled and Worked
+
+```{r plotsDifferences, echo = F, message = F, warning = F}
+summaryHours <- bind_rows(
+  summaryWorkedAll |>
+    filter(Location == "Any") |>
+    rename(Type = Location) |>
+    mutate(Type = "Worked"),
+  summary_sched |>
+    filter(Location == "Any") |>
+    rename(Type = Location) |>
+    mutate(Type = "Scheduled"))
+#View(summaryHours)
+
+summaryHours |>
+  ggplot(aes(x = Year, y = meanHour, color = Type, group = Type)) +
+  geom_line() +
+  geom_point() +
+  labs(title = "Average Number of Hours Scheduled Vs Worked Through the Years", x = "Year", y = "Average Number of Hours") +
+  geom_text_repel(aes(label = round(meanHour)), size = 3, show.legend = F) +
+  guides(size = "none")
+
+summaryHours |>
+  ggplot(aes(x = as.factor(Year), y = meanHour, fill = Type)) +
+  geom_col(position = "dodge") +
+  labs(title = "Average Number of Hours Scheduled Vs Worked Through the Years", x = "Year", y = "Average Number of Hours") +
+  geom_text(aes(label = round(meanHour)), position = position_dodge(width = 0.9), vjust = -0.5, size = 3) +
+  guides(size = "none")
+```
+
+Contrary to initial thoughts, worked hours were consistently higher than scheduled hours, even though closing shifts include buffer time is not fully used. This suggests that employees sometimes worked beyond their scheduled time (in morning shifts, waiting for replacements or doing extra tasks). As years go on, the difference between the two have decreased, suggesting more thought and accuracy in scheduling to better align hours.
+
+## Employees on Staff
+
+```{r, readDatasets, echo = F, message = F}
+inseason2017 <- read_csv("data/inseason2017.CSV")
+inseason2018 <- read_csv("data/inseason2018.CSV") 
+inseason2019 <- read_csv("data/inseason2019.CSV") 
+inseason2020 <- read_csv("data/inseason2020.CSV") 
+inseason2021 <- read_csv("data/inseason2021.CSV")   
+inseason2022 <- read_csv("data/inseason2022.CSV") 
+inseason2023 <- read_csv("data/inseason2023.CSV") 
+inseason2024 <- read_csv("data/inseason2024.CSV")
+inseason2025 <- read_csv("data/inseason2025.CSV")
+offseason2017_1 <- read_csv("data/offseason2017(1).CSV")
+offseason2017_2 <- read_csv("data/offseason2017(2).CSV") 
+offseason2018_1 <- read_csv("data/offseason2018(1).CSV")
+offseason2018_2 <- read_csv("data/offseason2018(2).CSV") 
+offseason2019_1 <- read_csv("data/offseason2019(1).CSV")
+offseason2019_2 <- read_csv("data/offseason2019(2).CSV") 
+offseason2020_1 <- read_csv("data/offseason2020(1).CSV")
+offseason2020_2 <- read_csv("data/offseason2020(2).CSV") 
+offseason2021_1 <- read_csv("data/offseason2021(1).CSV")
+offseason2021_2 <- read_csv("data/offseason2021(2).CSV") 
+offseason2022_1 <- read_csv("data/offseason2022(1).CSV")
+offseason2022_2 <- read_csv("data/offseason2022(2).CSV") 
+offseason2023_1 <- read_csv("data/offseason2023(1).CSV")
+offseason2023_2 <- read_csv("data/offseason2023(2).CSV")
+offseason2024_1 <- read_csv("data/offseason2024(1).CSV")
+offseason2024_2 <- read_csv("data/offseason2024(2).CSV")
+offseason2025 <- read_csv("data/offseason2025(1).CSV")
+```
+
+```{r combiningSeasons, echo = F, message = F}
+inseason2017 <- inseason2017 |>
+  rename(Name = `Employee Name`) |>
+  mutate(Season = "In-Season", Year = "2017")
+
+inseason2018 <- inseason2018 |>
+  rename(Name = `Employee Name`) |>
+  mutate(Season = "In-Season", Year = "2018")
+
+inseason2019 <- inseason2019 |>
+  rename(Name = `Employee Name`) |>
+  mutate(Season = "In-Season", Year = "2019")
+
+inseason2020 <- inseason2020 |>
+  rename(Name = `Employee Name`) |>
+  mutate(Season = "In-Season", Year = "2020")
+
+inseason2021 <- inseason2021 |>
+  rename(Name = `Employee Name`) |>
+  mutate(Season = "In-Season", Year = "2021")
+
+inseason2022 <- inseason2022 |>
+  rename(Name = `Employee Name`) |>
+  mutate(Season = "In-Season", Year = "2022")
+
+inseason2023 <- inseason2023 |>
+  rename(Name = `Employee Name`) |>
+  mutate(Season = "In-Season", Year = "2023")
+
+inseason2024 <- inseason2024 |>
+  rename(Name = `Employee Name`) |>
+  mutate(Season = "In-Season", Year = "2024")
+
+inseason2025 <- inseason2025 |>
+  rename(Name = `Employee Name`) |>
+  mutate(Season = "In-Season", Year = "2025")
+
+offseason2017 <- bind_rows(offseason2017_1, offseason2017_2) |>
+  rename(Name = `Employee Name`) |>
+  distinct(Name, .keep_all = T) |>
+  mutate(Season = "Off-Season", Year = "2017")
+#View(offseason2017)
+
+offseason2018 <- bind_rows( offseason2018_1, offseason2018_2) |>
+  rename(Name = `Employee Name`) |>
+  distinct(Name, .keep_all = T) |>
+  mutate(Season = "Off-Season", Year = "2018")
+#View(offseason2018)
+
+offseason2019 <- bind_rows(offseason2019_1, offseason2019_2) |>
+  rename(Name = `Employee Name`) |>
+  distinct(Name, .keep_all = T) |>
+  mutate(Season = "Off-Season", Year = "2019")
+#View(offseason2019)
+
+offseason2020 <- bind_rows(offseason2020_1, offseason2020_2) |>
+  rename(Name = `Employee Name`) |>
+  distinct(Name, .keep_all = T) |>
+  mutate(Season = "Off-Season", Year = "2020")
+#View(offseason2020)
+
+offseason2021 <- bind_rows(offseason2021_1, offseason2021_2) |>
+  rename(Name = `Employee Name`) |>
+  distinct(Name, .keep_all = T) |>
+  mutate(Season = "Off-Season", Year = "2021")
+#View(offseason2021)
+
+offseason2022 <- bind_rows(offseason2022_1, offseason2022_2) |>
+  rename(Name = `Employee Name`) |>
+  distinct(Name, .keep_all = T) |>
+  mutate(Season = "Off-Season", Year = "2022")
+#View(offseason2022)
+
+offseason2023 <- bind_rows(offseason2023_1, offseason2023_2) |>
+  rename(Name = `Employee Name`) |>
+  distinct(Name, .keep_all = T) |>
+  mutate(Season = "Off-Season", Year = "2023")
+#View(offseason2023)
+
+offseason2024 <- bind_rows(offseason2024_1, offseason2024_2) |>
+  rename(Name = `Employee Name`) |>
+  distinct(Name, .keep_all = T) |>
+  mutate(Season = "Off-Season", Year = "2024")
+#View(offseason2024)
+
+offseason2025 <- offseason2025 |>
+  rename(Name = `Employee Name`) |>
+  distinct(Name, .keep_all = T) |>
+  mutate(Season = "Off-Season", Year = "2025")
+#View(offseason2025)
+```
+
+```{r summaryEmployee, echo = F, message = F}
+allSeasons <- bind_rows(offseason2017, inseason2017, offseason2018, inseason2018, offseason2019, inseason2019, offseason2020, inseason2020, offseason2021, inseason2021, offseason2022, inseason2022, offseason2023, inseason2023, offseason2024, inseason2024, offseason2025, inseason2025)
+
+numEmployee <- allSeasons |>
+    group_by(Season, Year) |>
+      summarize(NumEmploy = n(), .groups = "drop")
+```
+
+Note: Some employees appear in both in-season and off-season records within the same year. These employees are included in twice in the overall number so seasons shouldn't be counted together. Totals are inflated slightly but does not affect overall trends.
+
+```{r plotsEmployee, echo = F, message = F, warning = F}
+numEmployee |>
+  ggplot(aes(x = Year, y = NumEmploy, group = Season, color = Season)) +
+  geom_line() +
+  geom_point() +
+  labs(title = "Number of Employees On Staff by Season and Year", x = "Year", y = "Number of Employees") +
+  geom_text_repel(aes(label = NumEmploy), size = 3, show.legend = F) +
+  guides(size = "none")
+
+numEmployee |>
+  ggplot(aes(x = Year, y = NumEmploy, fill = Season)) +
+  geom_col(position = "dodge") +
+  labs(title = "Employees On Staff by Season and Years", x = "Year", y = "Number of Employees") +
+  geom_text(aes(label = NumEmploy), position = position_dodge(width = 0.9), vjust = -0.5, size = 3) +
+  guides(size = "none")
+```
+
+These plots reflect changes in staffing that maybe related to tourism and Covid. Pre-Covid had an increased number of employees (\~100 more) compared to the years following, with a dramatic dip during Covid. This may highlight the lasting consequences of Covid on staffing levels. Employees for in-season consistently outnumber off-season employees, though the contrast is smaller than expected. This may be partly due to the overlapping employees and a decrease in in-season staffing based on changes to business activity.
+
+## Average Duration of Employment
+
+Note: Records with negative durations resulting from contradicting hire/termination dates were removed. For employees with multiple stints (summer-only), their earliest hire and most recent termination dates used. Current employees' termination date was set to 8-4-2025. Therefore, the calculated duration represents the overall span of employment, including any gaps between seasonal periods.
+
+```{r newDatasets, echo = F, message = F}
+employee <- employee |>
+  separate(Name, into = c("Last", "First"), sep = ",\\s*") |>
+  mutate(Name = paste(First, Last)) |>
+  select(-First, -Last) |>
+  relocate(Name, .before = 1) |>
+  mutate(Hire_Date = as.Date(`Hire Date`, "%m/%d/%Y"),
+         Term_Date = as.Date(`Termination Date`, "%m/%d/%Y"),
+         Duration = as.numeric(Term_Date - Hire_Date)) |>
+  group_by(Name) |>
+  summarize(Hire_Date = min(Hire_Date),
+            Term_Date = max(Term_Date),
+            .groups = "drop") |>
+  mutate(Duration = as.numeric(Term_Date - Hire_Date)) |>
+  filter(Duration > 1)
+#View(employee)
+
+employeeONSITE <- inner_join(employeeON, employee, by = "Name")
+#View(employeeONSITE)
+
+employeeOFFSITE <- inner_join(employeeOFF, employee, by = "Name")
+#View(employeeOFFSITE)
+
+employeeWAREHOUSE <- inner_join(employeeWarehouse, employee, by = "Name")
+#View(employeeWAREHOUSE)
+```
+
+```{r summaryDurations, echo = F, message = F}
+durationConversion <- function(days) 
+{conversion = as.period(interval(ymd("2000-01-01"), ymd("2000-01-01") + days))
+Duration = paste0(year(conversion), "y ", month(conversion), "m ", day(conversion), "d")}
+
+aveDurALL <- employee |>
+  summarize(meanDur = mean(Duration)) |>
+  mutate(Duration = durationConversion(round(meanDur)),
+         Location = "Any") |>
+  select(meanDur, Duration, Location)
+#View(aveDurALL)
+
+
+aveDurON <- employeeONSITE |>
+  summarize(meanDur = mean(Duration)) |>
+  mutate(Duration = durationConversion(round(meanDur)),
+         Location = "Boardwalk") |>
+  select(meanDur, Duration, Location)
+#View(aveDurON)
+
+aveDurOFF <- employeeOFFSITE |>
+  summarize(meanDur = mean(Duration)) |>
+  mutate(Duration = durationConversion(round(meanDur)),
+         Location = "Offsite") |>
+  select(meanDur, Duration, Location)
+#View(aveDurOFF)
+
+aveDurWH <- employeeWAREHOUSE |>
+  summarize(meanDur = mean(Duration)) |>
+  mutate(Duration = durationConversion(round(meanDur)),
+         Location = "Warehouse") |>
+  select(meanDur, Duration, Location)
+#View(aveDurWH)
+
+aveDurTOTAL <- bind_rows(aveDurALL, aveDurON, aveDurOFF, aveDurWH)
+```
+
+```{r plotsDuration, echo = F, message = F, warning = F}
+aveDurTOTAL |>
+  ggplot(aes(x = as.factor(Location), y = meanDur)) +
+  geom_col(aes(fill = Location), position = "dodge") +
+  labs(title = "Average Duration of Employment by Location", x = "Location", y = "Average Duration in days") +
+  geom_text(aes(label = Duration), vjust = -0.5, size = 3)
+```
+
+Average employment duration varies by location, reflecting typical location characteristics and employee age. Boardwalk employees are mostly high school students working primarily in the summers. Offsite employees are typically college-aged with more flexibility to work throughout the school year. Warehouse employees are generally older and treat the role as full-time, tending to stay longer.
+
+## Conclusions
+
+Overall, trends in hours worked and employee numbers may reflect changes in tourism patterns. Covid significantly impacted how the relationship between tourism and retail operations. Hours worked in the years leading up to Covid were generally lower, followed by a sharp increase in recent years (\~100 more hours). Employee numbers, however, were higher before Covid and decreased afterwards. While this might seem to contrast with the increase in hours worked, it suggests that fewer employees may now be working relatively similar number of hours that were once spread out across more employees.
