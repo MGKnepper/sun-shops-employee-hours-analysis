@@ -27,7 +27,9 @@ The analysis examined workforce trends across available years, with an inspectio
 
 ## Project Materials
 - QMD Report: Source file containing the analysis and report structure.
+  - [View Quarto Source File](SunShops%20Analytics.qmd)
 - HTML Report: Rendered report presending the analysis, visualizations, and findings.
+  - [View Interactive HTML Report](https://mgknepper.github.io/sun-shops-employee-hours-analysis/SunShops%20Analytics.html)
 
 ## Project Feedback
 The Director of Operations reviewed the completed report and provided positive feedback on its presentation, written analysis, and findings. The analysis of hours worked compared to scheduled hours raised additional questions about overtime and unscheduled shift coverage, which the operations team planned to investigate further. The employee duration analysis also provided useful insight into seasonal employment patterns.
